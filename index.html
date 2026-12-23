@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Pathway: a Python puzzle quest</title>
+<meta name="claude:search" content="A puzzle game for learning Python. The player solves output-prediction, line-ordering and bug-hunting puzzles, then completes a coding mission to unlock the next stage. It looks like a pathway map.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9f4f1;--ink:#10363a;--card:#fff;--line:#9cc5bd;--hot:#b81d63;--ok:#08735c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c2427;--ink:#e2f3ef;--card:#143438;--line:#376468;--hot:#ff76ac;--ok:#5fd9b8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c2427;--ink:#e2f3ef;--card:#143438;--line:#376468;--hot:#ff76ac;--ok:#5fd9b8}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px}
+h1{font-size:2.3rem;line-height:1;margin:8px 0}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.node{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}
+.done{background:var(--ok);border-color:var(--ok);color:var(--bg)}.now{border-color:var(--hot);color:var(--hot)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+pre,.ln,input{font:14px/1.6 'JetBrains Mono',monospace}
+pre{white-space:pre-wrap;margin:8px 0}
+button,input{color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:9px 12px;box-sizing:border-box}
+button{cursor:pointer;font-family:inherit;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot)}
+button:disabled{opacity:.4}
+input{width:100%;margin:6px 0}
+.ln{display:block;width:100%;text-align:left;white-space:pre-wrap;margin:5px 0;font-weight:400}
+#msg{font-weight:700;color:var(--hot);min-height:1.5em}
+</style>
+<main>
+<h1>The Pathway</h1>
+<p id="sub"></p>
+<div class="path" id="path"></div>
+<div class="box" id="stage"></div>
+<p id="msg" role="status"></p>
+<button id="reset">Start over</button>
+</main>
+<script>
+const P=(q,code,a,why)=>({t:'p',q,code,a,why}),
+O=(q,lines,why)=>({t:'o',q,lines,why}),
+B=(q,lines,bad,why)=>({t:'b',q,lines,bad,why}),
+M=(q,code,a,why)=>({t:'m',q,code,a,why});
+const W=[['Week 1: Basics','Python for Beginners (Microsoft), Kaggle Intro to Programming',[
+P('What does this print?',`x = 7
+x += 3
+print(x // 3, x % 3)`,'31','// keeps the whole part, % keeps the remainder.'),
+O('Tap the lines in the order that makes a working age gate.',['age = int(input("Age: "))','if age >= 18:','    print("Enter")','else:','    print("Wait")'],'Get the value, test it, then branch.'),
+B('Typing 5 and 5 prints 55. Tap the guilty line.',['a = input("First: ")','b = input("Second: ")','total = a + b','print(total)'],2,'input() returns text, so + glues. Wrap the values in int().'),
+M('Boss: the vault. Read the code 4821 with input(). Split it into digits using // and %. If the digit sum is odd, triple the code, otherwise halve it. If the result is over 10000, subtract 999. Print the last three digits.','No loops, no str() indexing.','464','You chained input, maths and decisions.')]],
+['Week 2: Structures and loops','Corey Schafer (lists, dictionaries), Kaggle Python',[
+P('What does this print?',`a = [1, 2, 3]
+b = a
+b.append(4)
+print(len(a))`,'4','a and b name the same list.'),
+P('What does this print? Include the brackets.',`print([n*n for n in range(5) if n % 2])`,'[1,9]','Only odd n survives: 1 and 3.'),
+B('This should add 1 through 10 but gives 45. Tap the guilty line.',['total = 0','for n in range(1, 10):','    total += n','print(total)'],1,'range stops before its end. Use range(1, 11).'),
+M('Boss: the enzyme lab. Find the enzyme with the highest average, and count every reading above 6 across all enzymes. Answer as name then count, such as pepsin5.',`data = {"amylase": [4, 9, 7], "pepsin": [8, 8, 3],
+        "lipase": [10, 2, 9], "trypsin": [6, 7, 7]}`,'lipase8','Dictionaries plus loops: real data work.')]],
+['Week 3: Functions, files, errors','Tech With Tim (functions), Real Python (files)',[
+P('What does the last line print?',`def add(x, box=[]):
+    box.append(x)
+    return box
+
+add(1)
+print(add(2))`,'[1,2]','A default list is created once and reused. A classic trap.'),
+O('Order the lines to read a file safely.',['try:','    with open("notes.txt") as f:','        print(f.read())','except FileNotFoundError:','    print("No file")'],'Risky work goes in try, the rescue in except.'),
+B('This prints None. Tap the guilty line.',['def double(n):','    result = n * 2','print(double(4))'],1,'The function never returns result. Add return result.'),
+M('Boss: the dirty ledger. Save this as yields.csv and read it with the csv module. Use try/except to skip bad rows. Negative numbers are bad too. Save the total and skipped count to report.json. Answer as total-skipped, such as 50-2.',`name,yield
+A,12
+B,oops
+C,30
+D,
+E,7
+F,-4
+G,21`,'70-3','You handled messy files, the heart of automation.')]],
+['Week 4: NumPy and Pandas','freeCodeCamp NumPy, Keith Galli Pandas, Kaggle Pandas',[
+P('What number prints?',`a = np.array([[1], [2]]) + np.array([10, 20])
+print(a.sum())`,'66','Broadcasting makes a 2 by 2 grid: 11, 21, 12, 22.'),
+B('This filter crashes. Tap the guilty line.',['import pandas as pd','df = pd.read_csv("users.csv")','adults = df[(df.age > 18) and (df.age < 30)]','print(adults)'],2,'For columns use &, not and.'),
+O('Order this cleaning pipeline.',['import pandas as pd','df = pd.read_csv("sales.csv")','df = df.dropna()','totals = df.groupby("city").sales.sum()','print(totals)'],'Load, clean, summarise, show.'),
+M('Final boss: clean this with Pandas. Strip and title-case the cities, drop duplicates, missing sales and negative sales, then total by city. Answer as top city then total, such as abuja200.',`id,city,sales
+1,lagos,100
+1, Lagos ,100
+2,ABUJA,
+3,abuja,300
+4,Lagos,250
+5,enugu,-50
+6,Enugu ,80`,'lagos350','Month 1 cleared. You built a data cleaning pipeline.')]]];
+const L=W.flatMap(w=>w[2].map(l=>({...l,w:w[0],res:w[1]})));
+let i=0;try{i=+localStorage.getItem('pw')||0}catch(e){}
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e},norm=s=>s.replace(/[\s,]/g,'').toLowerCase(),key=s=>s.replace(/\s/g,'').toLowerCase();
+function win(l){$('msg').textContent='';const s=$('stage');s.replaceChildren(el('h2','Solved'),el('p',l.why));const n=el('button','Next puzzle');n.onclick=()=>{i++;try{localStorage.setItem('pw',i)}catch(e){}draw()};s.append(n)}
+const no=t=>$('msg').textContent=t||'Not yet. Trace it line by line.';
+function draw(){
+$('msg').textContent='';const s=$('stage');s.replaceChildren();
+$('path').replaceChildren(...L.map((l,n)=>el('div',l.t=='m'?'★':n+1,'node'+(n<i?' done':n==i?' now':''))));
+const l=L[i];
+if(!l){$('sub').textContent='All 16 stages cleared.';s.append(el('h2','Month 1 complete'),el('p','Next realm: SQL and data extraction.'));return}
+$('sub').textContent=l.w+'. Watch first if stuck: '+l.res+'.';
+s.append(el('p',l.q));
+if(l.code)s.append(el('pre',l.code));
+if(l.t=='p'||l.t=='m'){
+const a=el('input','');a.placeholder='Your answer';a.setAttribute('aria-label','Your answer');s.append(a);
+let u;if(l.t=='m'){u=el('input','');u.placeholder='GitHub link to your solution';u.setAttribute('aria-label','GitHub link');s.append(u)}
+const b=el('button','Check answer');s.append(b);
+b.onclick=()=>{if((l.t=='m'?key:norm)(a.value)!=(l.t=='m'?l.a:norm(l.a)))return no();if(u&&!/^https:\/\/(gist\.)?github\.com\/[^/]+\/\S+/.test(u.value.trim()))return no('Right answer. Now paste your GitHub link: no proof, no pass.');win(l)}}
+if(l.t=='b')l.lines.forEach((x,n)=>{const b=el('button',x,'ln');b.onclick=()=>n==l.bad?win(l):no('That line is innocent.');s.append(b)});
+if(l.t=='o'){let k=0;const out=el('pre','');s.append(out);
+l.lines.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).forEach(([,x])=>{const b=el('button',x.trim(),'ln');b.onclick=()=>{if(x!=l.lines[k])return no('Wrong next line.');$('msg').textContent='';out.textContent+=x+'\n';b.disabled=true;if(++k==l.lines.length)setTimeout(()=>win(l),600)};s.append(b)})}}
+let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase progress';return}armed=false;e.target.textContent='Start over';i=0;try{localStorage.removeItem('pw')}catch(x){}draw()};
+draw();
+</script>
