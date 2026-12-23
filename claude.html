@@ -108,3 +108,4 @@ l.lines.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).forEach(([,x])=>{const 
 let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase progress';return}armed=false;e.target.textContent='Start over';i=0;try{localStorage.removeItem('pw')}catch(x){}draw()};
 draw();
 </script>
+<a href="index.html">Back to Menu</a>
